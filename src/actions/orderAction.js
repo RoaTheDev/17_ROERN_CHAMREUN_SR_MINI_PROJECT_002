@@ -1,5 +1,5 @@
 'use server'
-import {createOrderService, deleteOrderService, updateOrderService} from "@/service/orderService";
+import {createOrderService, deleteOrderService, updateOrderService} from "@/services/orderService";
 
 export async function createOrderAction(body) {
     return await createOrderService(body);

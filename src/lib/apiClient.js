@@ -1,38 +1,44 @@
 'use server'
 import {auth} from "@/lib/auth";
+import {signOutAction} from "@actions/authAction";
+
 
 const BASE_URL = process.env.NEXT_PUBLIC_API_URL ?? 'localhost:3000';
-
 const request = async (endpoint, options = {}) => {
     const url = `${BASE_URL}/${endpoint}`;
-    // console.log("Full Request URL:", url);
+    console.log("Full Request URL:", url);
 
-    const session = await auth();
+    const session = await auth().catch(() => null);
     const token = session?.user?.token ?? null;
 
-    const headers = {
+    const headers = new Headers({
         'Content-Type': 'application/json',
         Accept: 'application/json',
         ...options.headers,
-    };
-
+    });
+    console.log('This is the token', token)
     if (token) {
-        headers.Authorization = `Bearer ${token}`;
+        headers.set("Authorization", `Bearer ${token}`);
     }
 
     const response = await fetch(url, {
         ...options,
-        credentials: 'include',
         headers,
     });
 
     if (response.status === 204) return null;
-    const body = await response.json();
+    const body = await response.json().catch(() => ({}));
+
     if (!response.ok) {
-        const error = new Error(body.detail ?? body.title ?? 'Something went wrong');
-        error.status = body.status ?? response.status;
-        error.title = body.title ?? 'Error';
-        error.errors = body.errors ?? null;
+
+        const message =
+            body.detail ||
+            body.message ||
+            body.title || "Something went wrong";
+        const error = new Error(message);
+        error.status = response.status;
+        error.data = body;
+
         throw error;
     }
     return body.payload ?? null;

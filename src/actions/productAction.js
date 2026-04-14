@@ -4,7 +4,7 @@ import {
     deleteProductService,
     rateProductService,
     updateProductService
-} from "@/service/productService";
+} from "@/services/productService";
 
 export async function createProductAction(body) {
     return await createProductService(body);

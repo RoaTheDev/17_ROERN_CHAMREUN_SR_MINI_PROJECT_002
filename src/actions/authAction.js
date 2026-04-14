@@ -13,9 +13,11 @@ export async function loginAction(credentials) {
         return res;
     } catch (err) {
         if (isRedirectError(err)) throw err;
+        throw new Error("Invalid email or password.");
     }
 }
 
-export async function logoutAction() {
-    await signOut({redirectTo: "/login"});
+
+export async function signOutAction() {
+    await signOut({ redirectTo: "/login" });
 }

@@ -1,8 +1,8 @@
 import NextAuth from "next-auth";
 import Credentials from 'next-auth/providers/credentials'
-import {loginService} from "@/service/authService";
+import {loginService} from "@/services/authService";
 
-export const { auth, handlers, signIn, signOut } = NextAuth({
+export const {auth, handlers, signIn, signOut} = NextAuth({
     secret: process.env.BETTER_AUTH_SECRET,
     session: {
         strategy: "jwt"
@@ -22,22 +22,25 @@ export const { auth, handlers, signIn, signOut } = NextAuth({
             return session
         }
     },
-    provider: [
+    providers: [
         Credentials({
             credentials: {
                 email: {},
                 password: {}
             },
             authorize: async (credentials) => {
-                const payload = await (await loginService(credentials)).json();
-
-                if (payload.error === 'unauthorized') {
-                    throw new Error("User does not exist")
+                try {
+                    const data = await loginService(credentials);
+                    if (!data) return null;
+                    return {
+                        ...data,
+                        email: credentials.email
+                    };
+                } catch (error) {
+                    console.error("LOGIN ERROR:", error);
+                    return null;
                 }
-                return payload.payload;
-
             }
         })
     ],
-
 })

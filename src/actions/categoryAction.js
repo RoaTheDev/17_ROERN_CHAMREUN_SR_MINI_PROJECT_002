@@ -1,6 +1,6 @@
 'use server'
 
-import {createCategoryService, deleteCategoryService, updateCategoryService} from "@/service/categoryService";
+import {createCategoryService, deleteCategoryService, updateCategoryService} from "@/services/categoryService";
 
 export async function createCategoryAction(body) {
     return await createCategoryService(body);
