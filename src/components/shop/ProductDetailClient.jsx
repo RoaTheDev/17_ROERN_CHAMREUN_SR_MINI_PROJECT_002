@@ -4,6 +4,8 @@ import {useState} from "react";
 import Link from "next/link";
 import {RotateCcw, ShoppingCart} from "lucide-react";
 import Image from "next/image";
+import {useCartStore} from "@/store/cartStore";
+import {addToast, Button} from "@heroui/react";
 
 function StarRating({star = 0}) {
     return (
@@ -27,12 +29,28 @@ export default function ProductDetailClient({product, products}) {
     const [selectedColor, setSelectedColor] = useState(product?.colors?.[0] ?? null);
     const [selectedSize, setSelectedSize] = useState(product?.sizes?.[0] ?? null);
     const [qty, setQty] = useState(1);
+    const addToCart = useCartStore((state) => state.addToCart);
+
+    function handleAdd() {
+        addToCart({
+            productId: product.productId,
+            name: product.name,
+            imageUrl: product.imageUrl,
+            price: product.price,
+        });
+        addToast({
+            title: "Added To Cart",
+            description: `${product.name} is in your cart.`,
+            color: "success",
+            timeout: 3000,
+        });
+    }
 
     const originalPrice = product?.price ? (product.price * 1.14).toFixed(2) : null;
 
     const relatedProducts = (products ?? [])
         .filter((p) => p.productId !== product.productId)
-        .slice(0, 5);
+        .slice(0, 3);
 
     const currentIndex = products.findIndex(
         (p) => p.productId === product.productId
@@ -46,7 +64,7 @@ export default function ProductDetailClient({product, products}) {
     const displayProducts = [
         ...relatedProducts.slice(0, 1),
         product,
-        ...relatedProducts.slice(1, 5),
+        ...relatedProducts.slice(1, 3),
     ];
     return (
         <div className="max-w-6xl mx-auto px-6 py-8">
@@ -62,7 +80,8 @@ export default function ProductDetailClient({product, products}) {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
 
                 <div className="flex flex-col gap-4">
-                    <div className="relative bg-gray-50 rounded-2xl overflow-hidden aspect-square flex items-center justify-center">
+                    <div
+                        className="relative bg-gray-50 rounded-2xl overflow-hidden aspect-square flex items-center justify-center">
                         {product?.imageUrl ? (
                             <div className="relative w-4/5 h-4/5">
                                 <Image
@@ -73,7 +92,8 @@ export default function ProductDetailClient({product, products}) {
                                 />
                             </div>
                         ) : (
-                            <div className="w-full h-full bg-gray-100 flex items-center justify-center text-gray-400 text-sm">
+                            <div
+                                className="w-full h-full bg-gray-100 flex items-center justify-center text-gray-400 text-sm">
                                 No image available
                             </div>
                         )}
@@ -182,30 +202,31 @@ export default function ProductDetailClient({product, products}) {
                         <p className="text-sm text-gray-600 leading-relaxed">{product.description}</p>
                     )}
 
-                    <div className="flex items-center gap-4">
+                    <div className="flex items-center  gap-4">
                         <div className="flex items-center border border-gray-200 rounded-xl overflow-hidden">
                             <button
                                 onClick={() => setQty((q) => Math.max(1, q - 1))}
-                                className="px-4 py-3 text-gray-600 hover:bg-gray-50 text-lg font-medium"
+                                className="px-4 py-1.5 text-gray-600 hover:bg-gray-50 text-lg font-medium"
                             >
                                 −
                             </button>
-                            <span className="px-4 py-3 text-sm font-semibold text-gray-900 min-w-[2.5rem] text-center">
+                            <span className="px-4 py-1.5 text-sm font-semibold text-gray-900 min-w-10 text-center">
                                 {qty}
                             </span>
                             <button
                                 onClick={() => setQty((q) => q + 1)}
-                                className="px-4 py-3 text-gray-600 hover:bg-gray-50 text-lg font-medium"
+                                className="px-4 py-1.5 text-gray-600 hover:bg-gray-50 text-lg font-medium"
                             >
                                 +
                             </button>
                         </div>
 
-                        <button
+                        <Button
+                            onPress={handleAdd}
                             className="flex-1 flex items-center justify-center gap-2 bg-gray-900 text-white py-3.5 px-6 rounded-xl text-sm font-semibold hover:bg-gray-800">
                             <ShoppingCart size={16}/>
                             Add to cart
-                        </button>
+                        </Button>
                     </div>
 
                     <div className="flex items-start gap-4 border border-gray-200 rounded-2xl p-5">
